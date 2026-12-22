@@ -1,2 +1,2 @@
-import Portfolio from "@/components/Portfolio";
-export default function Home(){return <Portfolio/>}
+import Journey from "@/components/Journey";
+export default function Home() { return <Journey />; }

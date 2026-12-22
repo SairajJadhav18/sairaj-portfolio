@@ -1,17 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
-const dm = DM_Sans({ subsets: ["latin"], variable: "--font-dm", display: "swap" });
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
-const title = "Sairaj Jadhav | Computer Science Portfolio";
-const description = "Sairaj Jadhav — Applied Computer Science student at Dalhousie University. Exploring cybersecurity, data science, analytics, and software development through hands-on projects.";
+
+// Jost (SIL Open Font License), bundled so builds never depend on a font CDN.
+const jost = localFont({ src: "./fonts/jost-latin.woff2", weight: "100 900", variable: "--font-jost", display: "swap" });
+const title = "Sairaj Jadhav | Software Developer";
+const description = "Sairaj Jadhav — software developer and Applied Computer Science graduate from Dalhousie University, working across data, cloud and full-stack applications. Open to full-time roles.";
+
 export const metadata: Metadata = {
- title,
- description,
- authors: [{ name: "Sairaj Jadhav" }],
- keywords: ["Sairaj Jadhav", "Computer Science", "Dalhousie University", "Cybersecurity", "Data Science", "Software Development", "Portfolio"],
- openGraph: { title, description, type: "website", locale: "en_CA", images: [{ url: "/about-portrait.jpg", alt: "Sairaj Jadhav" }] },
- twitter: { card: "summary", title, description },
+  title,
+  description,
+  authors: [{ name: "Sairaj Jadhav" }],
+  keywords: ["Sairaj Jadhav", "Software Developer", "Dalhousie University", "Data", "Cloud", "Full-stack", "Halifax"],
+  openGraph: { title, description, type: "website", locale: "en_CA", images: [{ url: "/about-portrait.jpg", alt: "Sairaj Jadhav" }] },
+  twitter: { card: "summary", title, description },
 };
-export const viewport: Viewport = { themeColor: "#101b24", colorScheme: "dark light" };
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {return <html lang="en"><body className={`${dm.variable} ${manrope.variable}`}>{children}</body></html>}
+export const viewport: Viewport = { themeColor: "#101b24", colorScheme: "light" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en" className={jost.variable}><body>{children}</body></html>;
+}
