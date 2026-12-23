@@ -371,7 +371,7 @@ export default function RaceStartScene({progress,reduced,running=true}:Props){
  const wrap=useRef<HTMLDivElement>(null);
  const [active,setActive]=useState(true);
  const [ready,setReady]=useState(false);
- const [dpr,setDpr]=useState(1.5);
+ const [dpr,setDpr]=useState(1.25);
  useEffect(()=>{
   // Stop rendering entirely while the hero is off-screen, so the rest of the page scrolls smoothly.
   const el=wrap.current;if(!el)return;
@@ -383,7 +383,7 @@ export default function RaceStartScene({progress,reduced,running=true}:Props){
  },[]);
  return <div ref={wrap} className={`cinematic-canvas ${ready?'is-ready':''}`} aria-hidden="true">
   <Canvas dpr={dpr} frameloop={!running?'never':reduced?'demand':active?'always':'never'} camera={{position:[0,9.5,24],fov:51}} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}} onCreated={()=>requestAnimationFrame(()=>setReady(true))}>
-   <PerformanceMonitor onDecline={()=>setDpr(1)} onIncline={()=>setDpr(Math.min(1.5,window.devicePixelRatio||1))} flipflops={3} onFallback={()=>setDpr(1)}/>
+   <PerformanceMonitor onDecline={()=>setDpr(1)} onIncline={()=>setDpr(Math.min(1.25,window.devicePixelRatio||1))} flipflops={3} onFallback={()=>setDpr(1)}/>
    <Race progress={progress} reduced={reduced}/>
   </Canvas>
  </div>;

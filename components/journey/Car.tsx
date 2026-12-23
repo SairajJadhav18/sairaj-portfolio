@@ -8,35 +8,42 @@ type Props = { night?: boolean; className?: string };
 const RW = { cx: 150, r: 40 }; // rear wheel
 const FW = { cx: 604, r: 38 }; // front wheel
 
-function Wheel({ cx, r, id }: { cx: number; r: number; id: string }) {
+// Static part of a wheel (tyre, compound band), drawn into the body SVG.
+function Tyre({ cx, r, id }: { cx: number; r: number; id: string }) {
   const cy = 156 - r;
   return (
     <g>
-      {/* tyre */}
       <circle cx={cx} cy={cy} r={r} fill={`url(#tyre-${id})`} />
       <circle cx={cx} cy={cy} r={r - 1} fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="2" />
-      {/* compound band */}
       <circle cx={cx} cy={cy} r={r * 0.8} fill="none" stroke="#d8392f" strokeWidth={r * 0.05} opacity=".9" />
-      {/* spinning parts */}
-      <g className="car-wheel" style={{ transformOrigin: `${cx}px ${cy}px` }}>
+    </g>
+  );
+}
+
+// Spinning part of a wheel, in its own small layer so rotating it never repaints the car body.
+function Spinner({ cx, r, id }: { cx: number; r: number; id: string }) {
+  const cy = 156 - r, size = r * 2;
+  const style = { left: `${((cx - r) / 780) * 100}%`, top: `${((cy - r) / 160) * 100}%`, width: `${(size / 780) * 100}%`, height: `${(size / 160) * 100}%` };
+  return (
+    <div className="car-wheel" style={style}>
+      <svg viewBox={`${-r} ${-r} ${size} ${size}`} aria-hidden="true">
+        <defs>
+          <radialGradient id={`rim-${id}-${cx}`} cx=".4" cy=".35" r=".8"><stop offset="0" stopColor="#4a535c" /><stop offset="1" stopColor="#171b20" /></radialGradient>
+        </defs>
         {[0, 1, 2, 3, 4, 5].map(i => {
-          const a = (i / 6) * Math.PI * 2;
-          const x = cx + Math.cos(a) * r * 0.86, y = cy + Math.sin(a) * r * 0.86;
+          const a = (i / 6) * Math.PI * 2, x = Math.cos(a) * r * 0.86, y = Math.sin(a) * r * 0.86;
           return <rect key={i} x={x - 3} y={y - 1.2} width={6} height={2.4} rx={1} fill="#e9e4d6" opacity=".55" transform={`rotate(${(a * 180) / Math.PI + 90} ${x} ${y})`} />;
         })}
-        {/* aero wheel cover */}
-        <circle cx={cx} cy={cy} r={r * 0.68} fill={`url(#rim-${id})`} />
+        <circle r={r * 0.68} fill={`url(#rim-${id}-${cx})`} />
         {[0, 1, 2, 3, 4].map(i => {
           const a = (i / 5) * Math.PI * 2, R = r * 0.62;
-          return <path key={i} d={`M ${cx} ${cy} L ${cx + Math.cos(a - 0.22) * R} ${cy + Math.sin(a - 0.22) * R} A ${R} ${R} 0 0 1 ${cx + Math.cos(a + 0.12) * R} ${cy + Math.sin(a + 0.12) * R} Z`} fill="#000" opacity=".22" />;
+          return <path key={i} d={`M 0 0 L ${Math.cos(a - 0.22) * R} ${Math.sin(a - 0.22) * R} A ${R} ${R} 0 0 1 ${Math.cos(a + 0.12) * R} ${Math.sin(a + 0.12) * R} Z`} fill="#000" opacity=".22" />;
         })}
-        <circle cx={cx + r * 0.42} cy={cy} r={r * 0.06} fill="#d8392f" />
-      </g>
-      <circle cx={cx} cy={cy} r={r * 0.68} fill="none" stroke="#5b636b" strokeWidth="1.5" />
-      <circle cx={cx} cy={cy} r={r * 0.15} fill="#1a1e23" stroke="#8a939b" strokeWidth="2" />
-      {/* specular rim highlight */}
-      <path d={`M ${cx - r * 0.55} ${cy - r * 0.35} A ${r * 0.66} ${r * 0.66} 0 0 1 ${cx + r * 0.2} ${cy - r * 0.64}`} stroke="#fff" strokeOpacity=".28" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-    </g>
+        <circle cx={r * 0.42} r={r * 0.06} fill="#d8392f" />
+        <circle r={r * 0.68} fill="none" stroke="#5b636b" strokeWidth="1.5" />
+        <circle r={r * 0.15} fill="#1a1e23" stroke="#8a939b" strokeWidth="2" />
+      </svg>
+    </div>
   );
 }
 
@@ -46,7 +53,8 @@ export default function Car({ night, className }: Props) {
     ? { hi: '#3a5378', base: '#1c2b45', low: '#0d1626', accent: '#e2382f', accentLo: '#9e221c', white: '#d9dde2' }
     : { hi: '#3d6593', base: '#1f3a5f', low: '#10213a', accent: '#e8392f', accentLo: '#a8251d', white: '#f6f3ea' };
   return (
-    <svg className={className} viewBox="0 0 780 160" aria-hidden="true">
+    <div className={`car-art ${className ?? ''}`}>
+    <svg viewBox="0 0 780 160" aria-hidden="true">
       <defs>
         <linearGradient id={`body-${id}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={c.hi} /><stop offset=".45" stopColor={c.base} /><stop offset="1" stopColor={c.low} />
@@ -59,9 +67,6 @@ export default function Car({ night, className }: Props) {
         </linearGradient>
         <radialGradient id={`tyre-${id}`} cx=".5" cy=".42" r=".6">
           <stop offset=".6" stopColor="#24282d" /><stop offset="1" stopColor="#0b0d10" />
-        </radialGradient>
-        <radialGradient id={`rim-${id}`} cx=".4" cy=".35" r=".8">
-          <stop offset="0" stopColor="#4a535c" /><stop offset="1" stopColor="#171b20" />
         </radialGradient>
         <radialGradient id={`shadow-${id}`} cx=".5" cy=".5" r=".5">
           <stop offset="0" stopColor="#000" stopOpacity={night ? 0.55 : 0.38} /><stop offset="1" stopColor="#000" stopOpacity="0" />
@@ -137,8 +142,11 @@ export default function Car({ night, className }: Props) {
       <rect className="car-rainlight" x="40" y="98" width="14" height="8" rx="2" fill="#ff4a3d" opacity={night ? 1 : 0.6} />
       {night && <ellipse cx="47" cy="102" rx="22" ry="12" fill="#ff4a3d" opacity=".25" />}
 
-      <Wheel cx={RW.cx} r={RW.r} id={id} />
-      <Wheel cx={FW.cx} r={FW.r} id={id} />
+      <Tyre cx={RW.cx} r={RW.r} id={id} />
+      <Tyre cx={FW.cx} r={FW.r} id={id} />
     </svg>
+    <Spinner cx={RW.cx} r={RW.r} id={id} />
+    <Spinner cx={FW.cx} r={FW.r} id={id} />
+    </div>
   );
 }

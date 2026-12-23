@@ -1,0 +1,13 @@
+{
+ "extends": "../tsconfig.json",
+ "compilerOptions": {
+  "jsx": "react-jsx"
+ },
+ "include": [
+  "./**/*.tsx",
+  "../components/journey/**/*.tsx",
+  "../components/journey/**/*.ts",
+  "../data/**/*.ts"
+ ],
+ "exclude": []
+}

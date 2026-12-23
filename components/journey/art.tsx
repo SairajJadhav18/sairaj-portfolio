@@ -411,6 +411,21 @@ export function S3City() {
 }
 
 export const S3_BOARDS = [500, 1250, 2000, 2750];
+// Lay skill names out left to right and wrap to a new row when the next one won't fit, so long names
+// (e.g. "AWS EC2 / S3 / IAM / VPC") never run into their neighbour. Widths are estimated for Jost at 24 units.
+function flowItems(items: string[], left: number, right: number) {
+  const charW = 12.4, gap = 34, rowH = 40, maxRows = 3;
+  const out: { text: string; x: number; y: number }[] = [];
+  let x = left, row = 0;
+  for (const text of items) {
+    const w = (text.length + 2) * charW;
+    if (x > left && x + w > right) { row++; x = left; }
+    if (row >= maxRows || w > right - left) break;
+    out.push({ text, x, y: 418 + row * rowH });
+    x += w + gap;
+  }
+  return out;
+}
 export function S3Boards({ groups }: { groups: { name: string; items: string[] }[] }) {
   return (
     <Svg w={3300}>
@@ -438,8 +453,8 @@ export function S3Boards({ groups }: { groups: { name: string; items: string[] }
             <rect x={cx - 290} y={310} width={580} height={230} rx={5} fill="url(#s3panel)" />
             <rect x={cx - 290} y={310} width={580} height={10} fill="#d8392f" />
             <text x={cx - 262} y={368} fontWeight={700} fontSize={30} letterSpacing={2} fill="#14223a">{g?.name.toUpperCase()}</text>
-            {g?.items.slice(0, 6).map((it, k) => (
-              <text key={it} x={cx - 262 + (k % 2) * 280} y={418 + Math.floor(k / 2) * 40} fontSize={24} fill="#3a4656">{'— ' + it}</text>
+            {flowItems(g?.items ?? [], cx - 262, cx + 262).map(it => (
+              <text key={it.text} x={it.x} y={it.y} fontSize={24} fill="#3a4656">{'— ' + it.text}</text>
             ))}
           </g>
         );

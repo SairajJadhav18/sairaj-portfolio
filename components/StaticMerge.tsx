@@ -61,7 +61,11 @@ export default function StaticMerge({children}:{children:ReactNode}){
    group.add(mesh);created.push(mesh);
    bucket.sources.forEach(s=>{s.visible=false;hidden.push(s);});
   });
+  // Nothing inside a merge root moves relative to it (animated parts only change materials), so stop
+  // three.js recomposing thousands of local matrices every frame. World matrices still follow the parent.
+  group.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false;});
   return()=>{
+   group.traverse(o=>{o.matrixAutoUpdate=true;});
    created.forEach(m=>{group.remove(m);m.geometry.dispose();});
    hidden.forEach(s=>{s.visible=true;});
   };
