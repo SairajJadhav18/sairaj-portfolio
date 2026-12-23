@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import StaticMerge from './StaticMerge';
 import * as THREE from 'three';
 
-type Props={progress:React.MutableRefObject<number>;reduced:boolean};
+type Props={progress:React.MutableRefObject<number>;reduced:boolean;running?:boolean};
 const colors=['#a82320','#283e50','#e5e4dc','#182b27','#c4a339','#30383d','#b7c1c5','#6a2726'];
 
 // Detailed, original open-wheel racing car model built from lightweight procedural meshes.
@@ -367,7 +367,7 @@ function Race({progress,reduced}:Props){
 
  </>;
 }
-export default function RaceStartScene({progress,reduced}:Props){
+export default function RaceStartScene({progress,reduced,running=true}:Props){
  const wrap=useRef<HTMLDivElement>(null);
  const [active,setActive]=useState(true);
  const [ready,setReady]=useState(false);
@@ -382,7 +382,7 @@ export default function RaceStartScene({progress,reduced}:Props){
   return()=>{io.disconnect();document.removeEventListener('visibilitychange',onVisibility);};
  },[]);
  return <div ref={wrap} className={`cinematic-canvas ${ready?'is-ready':''}`} aria-hidden="true">
-  <Canvas dpr={dpr} frameloop={reduced?'demand':active?'always':'never'} camera={{position:[0,9.5,24],fov:51}} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}} onCreated={()=>requestAnimationFrame(()=>setReady(true))}>
+  <Canvas dpr={dpr} frameloop={!running?'never':reduced?'demand':active?'always':'never'} camera={{position:[0,9.5,24],fov:51}} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}} onCreated={()=>requestAnimationFrame(()=>setReady(true))}>
    <PerformanceMonitor onDecline={()=>setDpr(1)} onIncline={()=>setDpr(Math.min(1.5,window.devicePixelRatio||1))} flipflops={3} onFallback={()=>setDpr(1)}/>
    <Race progress={progress} reduced={reduced}/>
   </Canvas>
