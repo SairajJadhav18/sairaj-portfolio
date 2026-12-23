@@ -54,24 +54,26 @@ img { display: block; }
 #confetti i { position: absolute; left: 0; top: 0; width: 10px; height: 16px; border-radius: 2px; visibility: hidden; }
 
 /* ---------- header ---------- */
-#hud { position: fixed; z-index: 20; top: 0; left: 0; right: 0; background: linear-gradient(rgba(8, 14, 20, .7), rgba(8, 14, 20, 0)); display: flex; align-items: center; gap: 24px; padding: 14px clamp(16px, 3vw, 40px); color: #f6f3ea; transition: background-color .35s ease, color .35s ease, box-shadow .35s ease; }
-.past-start #hud { background: rgba(251, 250, 246, .94); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
-#hud .brand { background: none; border: 0; padding: 0; font-weight: 600; font-size: 17px; letter-spacing: .02em; }
+#hud { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 24px; padding: 14px clamp(16px, 3vw, 40px); color: #f6f3ea;
+  background: linear-gradient(rgba(8, 14, 20, .72), rgba(8, 14, 20, 0)); border-bottom: 1px solid transparent; transition: background-color .35s ease, border-color .35s ease; }
+/* Once past the grid, the bar stays dark like the landing screen: same navy-black, same light text. */
+.past-start #hud { background: rgba(11, 19, 27, .94); border-bottom-color: rgba(246, 243, 234, .08); }
+#hud .brand { background: none; border: 0; padding: 0; font-weight: 600; font-size: 17px; letter-spacing: .02em; color: #f6f3ea; display: inline-flex; align-items: center; gap: 10px; }
+#hud .brand::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--red); box-shadow: 0 0 0 3px rgba(216, 57, 47, .25); }
 #hud nav { display: flex; gap: 4px; margin: 0 auto; }
-#hud nav button { background: none; border: 0; padding: 8px 12px; border-radius: 999px; font-size: 14px; font-weight: 500; opacity: .72; transition: opacity .2s, background-color .2s; }
+#hud nav button { background: none; border: 0; padding: 8px 12px; border-radius: 999px; font-size: 14px; font-weight: 500; color: #f6f3ea; opacity: .68; transition: opacity .2s, background-color .2s; }
 #hud nav button:hover { opacity: 1; }
-#hud nav button.is-on { opacity: 1; background: rgba(127, 140, 150, .18); }
+#hud nav button.is-on { opacity: 1; background: rgba(246, 243, 234, .12); box-shadow: inset 0 -2px 0 var(--red); border-radius: 999px; }
 .hud-actions { display: flex; gap: 8px; align-items: center; }
-.hud-auto, .hud-resume { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid currentColor; background: transparent; }
+.hud-auto, .hud-resume { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid rgba(246, 243, 234, .45); background: transparent; color: #f6f3ea; }
+.hud-auto:hover { border-color: #f6f3ea; }
 .hud-resume { background: var(--red); border-color: var(--red); color: #fff; }
-.hud-auto[aria-pressed="true"] { background: currentColor; }
-.hud-auto[aria-pressed="true"] span, .hud-auto[aria-pressed="true"] svg { color: var(--paper); }
-.past-start .hud-auto[aria-pressed="true"] span, .past-start .hud-auto[aria-pressed="true"] svg { color: var(--paper); }
+.hud-auto[aria-pressed="true"] { background: #f6f3ea; color: #0b131b; border-color: #f6f3ea; }
 
 /* ---------- lap map ---------- */
-#lapmap { position: fixed; z-index: 20; left: clamp(16px, 3vw, 40px); bottom: 22px; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 14px; background: rgba(251, 250, 246, .92); box-shadow: var(--shadow); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+#lapmap { position: fixed; z-index: 20; left: clamp(16px, 3vw, 40px); bottom: 22px; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 14px; background: rgba(11, 19, 27, .9); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #d6dde1; }
 #lapmap svg { width: 66px; height: 44px; }
-#map-path { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; }
+#map-path { fill: none; stroke: #f6f3ea; stroke-opacity: .85; stroke-width: 5; stroke-linejoin: round; }
 #map-dot { fill: var(--red); stroke: #fff; stroke-width: 2; }
 
 /* ---------- chapter cards ---------- */

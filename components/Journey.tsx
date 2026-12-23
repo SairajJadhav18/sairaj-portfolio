@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, Pause, Play, FileText } from 'lucide-react';
 import { experience, skills, projects, education } from '@/data/content';
-import Car, { CAR_RATIO } from './journey/Car';
+import Car, { CAR_RATIO, CAR_GROUND } from './journey/Car';
 import {
   FRAME, CAR_BASE, Track, NearFence, S1Sky, S1Far, S1Sea, S1Mid, S1_PORTAL, S2Back, S2Garages, S2_BAYS, PitWall,
   S3Sky, S3City, S3Boards, S3_BOARDS, S4Sky, S4Stand, S5Sky, S5Gantry, S5Flag, FinishLine, S5_LINE,
@@ -95,7 +95,7 @@ export default function Journey() {
       // On phones the frame is wider than the screen: keep the action (left-centre) in view.
       X = clamp(vw / 2 - (tall ? 0.42 : 0.5) * W, vw - W, 0);
       for (const k in S) Object.assign(S[k].style, { left: X + 'px', top: Y + 'px', width: W + 'px', height: H + 'px' });
-      carH = H * (tall ? 0.105 : 0.135); carW = carH * CAR_RATIO;
+      carH = H * (tall ? 0.098 : 0.128); carW = carH * CAR_RATIO;
       for (const k in C) Object.assign(C[k].style, { width: carW + 'px', height: carH + 'px' });
       const big = Math.min(vw * 0.95, vh * 1.1 * CAR_RATIO * 0.5);
       Object.assign(E.wipe.style, { width: big + 'px', height: big / CAR_RATIO + 'px' });
@@ -107,7 +107,7 @@ export default function Journey() {
     // Place a car (in scene coordinates) with its wheels on the road.
     const car = (k: string, x: number, dist: number, bob = true) => {
       const base = (CAR_BASE / FRAME.h) * H;
-      tf(C[k], x, base - carH * (148 / 150) + (bob ? Math.sin(dist * 0.9) * carH * 0.008 : 0));
+      tf(C[k], x, base - carH * CAR_GROUND + (bob ? Math.sin(dist * 0.9) * carH * 0.008 : 0));
       const deg = (dist * 360) / (Math.PI * 2 * 0.24);
       for (const w of wheels(k)) w.style.transform = `rotate(${deg % 360}deg)`;
     };
@@ -290,16 +290,16 @@ export default function Journey() {
           <Layer name="s1far" w={2000}><S1Far /></Layer>
           <Layer name="s1sea"><S1Sea /></Layer>
           <Layer name="s1mid" w={2800}><S1Mid /></Layer>
-          <Layer name="s1track" w={1760}><Track /></Layer>
+          <Layer name="s1track" w={1760}><Track id="t1" /></Layer>
           <CarSlot name="s1" />
-          <Layer name="s1near" w={3200}><NearFence /></Layer>
+          <Layer name="s1near" w={3200}><NearFence id="n1" /></Layer>
         </section>
         <div id="tunnel-black" />
 
         <section className="sc" data-sc="s2">
           <Layer name="s2back"><S2Back /></Layer>
           <Layer name="s2garages" w={3600}><S2Garages labels={garageLabels} /></Layer>
-          <Layer name="s2track" w={1760}><Track asphalt="#5a626a" pit /></Layer>
+          <Layer name="s2track" w={1760}><Track id="t2" asphalt={['#666e76', '#4b535b']} pit /></Layer>
           <CarSlot name="s2" />
           <Layer name="s2wall" w={3400}><PitWall /></Layer>
         </section>
@@ -308,28 +308,28 @@ export default function Journey() {
           <Layer name="s3sky"><S3Sky /></Layer>
           <Layer name="s3city" w={2400}><S3City /></Layer>
           <Layer name="s3boards" w={3300}><S3Boards groups={skills} /></Layer>
-          <Layer name="s3track" w={1760}><Track asphalt="#1f252d" kerbA="#a8322b" kerbB="#c9c5bc" edge="#d9d4c8" /></Layer>
+          <Layer name="s3track" w={1760}><Track id="t3" asphalt={['#283039', '#161b21']} kerbA="#b3342c" kerbB="#cfcbc1" edge="#d9d4c8" wet /></Layer>
           <CarSlot name="s3" night />
-          <Layer name="s3near" w={3200}><NearFence grass="#14202c" post="#0b131d" night /></Layer>
+          <Layer name="s3near" w={3200}><NearFence id="n3" grass={['#162231', '#0b131d']} post="#0b131d" night /></Layer>
         </section>
         <div id="light-trail" />
 
         <section className="sc" data-sc="s4">
           <Layer name="s4sky"><S4Sky /></Layer>
           <Layer name="s4stand" w={3200}><S4Stand /></Layer>
-          <Layer name="s4track" w={1760}><Track /></Layer>
+          <Layer name="s4track" w={1760}><Track id="t4" /></Layer>
           <CarSlot name="s4" />
-          <Layer name="s4near" w={3200}><NearFence /></Layer>
+          <Layer name="s4near" w={3200}><NearFence id="n4" /></Layer>
         </section>
 
         <section className="sc" data-sc="s5">
           <Layer name="s5sky"><S5Sky /></Layer>
-          <Layer name="s5track"><Track /></Layer>
+          <Layer name="s5track" w={1760}><Track id="t5" /></Layer>
           <Layer name="s5line"><FinishLine /></Layer>
           <Layer name="s5gantry"><S5Gantry /></Layer>
           <div className="flag-holder" style={{ left: `${(1318 / 1600) * 100}%`, top: `${(392 / 900) * 100}%` }}><div id="flag"><S5Flag /></div></div>
           <CarSlot name="s5" />
-          <Layer name="s5near"><NearFence w={1600} /></Layer>
+          <Layer name="s5near"><NearFence id="n5" w={1600} /></Layer>
         </section>
         <div id="confetti">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ background: ['#d8392f', '#1f3a5f', '#e8c547', '#f6f3ea', '#2f6f73'][i % 5] }} />)}</div>
 
