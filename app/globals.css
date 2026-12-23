@@ -30,15 +30,17 @@ img { display: block; }
 .l > svg { display: block; width: 100%; height: 100%; }
 #stage svg text { font-family: var(--font); }
 .car { position: absolute; left: 0; top: 0; will-change: transform; }
-.car > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.car-wheel { transform-box: view-box; }
+.car-art { position: relative; width: 100%; height: 100%; }
+.car-art > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.car-wheel { position: absolute; will-change: transform; }
+.car-wheel > svg { display: block; width: 100%; height: 100%; }
 .cinematic-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; }
 .cinematic-canvas.is-ready { opacity: 1; }
 .cinematic-canvas canvas { display: block; }
 .grid-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(10, 18, 26, .78) 0%, rgba(10, 18, 26, .35) 45%, rgba(10, 18, 26, 0) 70%), linear-gradient(0deg, rgba(10, 18, 26, .55), rgba(10, 18, 26, 0) 40%); }
 
 #wipe-car { position: absolute; left: 0; top: 0; z-index: 6; visibility: hidden; will-change: transform; }
-#wipe-car > svg { position: relative; width: 100%; height: 100%; display: block; }
+#wipe-car > .car-art { position: relative; }
 #wipe-car .wipe-blur { position: absolute; right: 70%; top: 34%; width: 160%; height: 46%; background: linear-gradient(90deg, rgba(251, 250, 246, 0), rgba(251, 250, 246, .85)); border-radius: 50%; filter: blur(6px); }
 #wipe-check { position: absolute; top: 0; left: 0; width: 12vw; height: 100%; z-index: 6; visibility: hidden; will-change: transform;
   background: conic-gradient(#14181d 25%, #f6f3ea 0 50%, #14181d 0 75%, #f6f3ea 0) 0 0 / 4vw 4vw; box-shadow: 0 0 40px rgba(0, 0, 0, .35); }
@@ -79,7 +81,7 @@ img { display: block; }
 /* ---------- chapter cards ---------- */
 #copy { position: relative; z-index: 10; }
 .card { position: fixed; left: clamp(20px, 6vw, 96px); top: 50%; margin-top: -1px; translate: 0 -50%; width: min(460px, calc(100vw - 40px)); max-height: calc(100vh - 150px); overflow: auto;
-  background: var(--paper); border-radius: 18px; padding: 26px 28px; box-shadow: var(--shadow); visibility: hidden; opacity: 0; }
+  background: var(--paper); border-radius: 18px; padding: 26px 28px; box-shadow: var(--shadow); visibility: hidden; opacity: 0; will-change: opacity, transform; }
 .card h2 { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; margin: 10px 0 10px; }
 .card p { font-size: 16px; line-height: 1.6; color: var(--ink-2); margin: 0 0 12px; }
 .card .meta { font-size: 14px; color: var(--ink-2); font-weight: 500; }

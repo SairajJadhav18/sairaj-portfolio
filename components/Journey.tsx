@@ -2,14 +2,12 @@
 // A scroll-driven lap. Scroll position becomes one progress value p (0..1), smoothed,
 // and every element on the fixed stage is a pure function of p — so the lap also runs backwards.
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, Pause, Play, FileText } from 'lucide-react';
 import { experience, skills, projects, education } from '@/data/content';
 import Car, { CAR_RATIO, CAR_GROUND } from './journey/Car';
-import {
-  FRAME, CAR_BASE, Track, NearFence, S1Sky, S1Far, S1Sea, S1Mid, S1_PORTAL, S2Back, S2Garages, S2_BAYS, PitWall,
-  S3Sky, S3City, S3Boards, S3_BOARDS, S4Sky, S4Stand, S5Sky, S5Gantry, S5Flag, FinishLine, S5_LINE,
-} from './journey/art';
+import { FRAME, CAR_BASE, Track, S1_PORTAL, S2_BAYS, S3_BOARDS, S5Flag, S5_LINE } from './journey/art';
+import { LAYERS } from './journey/layers';
 
 const RaceStartScene = dynamic(() => import('./RaceStartScene'), { ssr: false });
 
@@ -48,32 +46,104 @@ const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const out = (t: number) => 1 - (1 - t) ** 2.4;
 
-const garageLabels = [
-  { team: 'Best Buy', role: 'Sales & Omni Channel' },
-  { team: 'Neo Financial', role: 'Financial Sales' },
-  { team: 'Dalhousie University', role: 'Junior Developer' },
-  { team: 'Your team?', role: "Let's talk" },
-];
-
-// Layer: an absolutely positioned slice of a scene. `w` is its width in frame units (1600 = one frame).
-function Layer({ name, w = FRAME.w, children, className = '' }: { name: string; w?: number; children: React.ReactNode; className?: string }) {
-  return <div className={`l ${className}`} data-l={name} style={{ width: `${(w / FRAME.w) * 100}%` }}>{children}</div>;
+// Layer: an absolutely positioned slice of a scene. Most are pre-rendered images (see scripts/render-art.tsx);
+// the track stays SVG because it wraps every frame. `w` is the width in frame units (1600 = one frame).
+function Layer({ name, w, children, eager }: { name: string; w?: number; children?: React.ReactNode; eager?: boolean }) {
+  const units = w ?? LAYERS[name] ?? FRAME.w;
+  return (
+    <div className="l" data-l={name} style={{ width: `${(units / FRAME.w) * 100}%` }}>
+      {children ?? <img src={`/art/${name}.webp`} alt="" draggable={false} decoding="async" fetchPriority={eager ? 'high' : 'low'} />}
+    </div>
+  );
 }
 function CarSlot({ name, night }: { name: string; night?: boolean }) {
   return <div className="car" data-car={name}><Car night={night} /></div>;
 }
 
+// The 3D starting grid. It listens for 'journey:grid' so pausing it never re-renders the rest of the page.
+function GridCanvas({ progress }: { progress: React.MutableRefObject<number> }) {
+  const [state, setState] = useState({ mounted: false, running: true, reduced: false });
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setState({ mounted: true, running: true, reduced });
+    const on = (e: Event) => setState(st => ({ ...st, running: (e as CustomEvent<boolean>).detail }));
+    window.addEventListener('journey:grid', on);
+    return () => window.removeEventListener('journey:grid', on);
+  }, []);
+  return state.mounted ? <RaceStartScene progress={progress} reduced={state.reduced} running={state.running} /> : null;
+}
+
+// All the scenery. Memoised with a stable prop: header or card state changes never rebuild these drawings.
+const Stage = memo(function Stage({ progress }: { progress: React.MutableRefObject<number> }) {
+  return (
+    <div id="stage" aria-hidden="true">
+      <section className="sc" data-sc="s0">
+        <GridCanvas progress={progress} />
+        <div className="grid-shade" />
+      </section>
+
+      <section className="sc" data-sc="s1">
+        <Layer name="s1sky" eager />
+        <Layer name="s1far" eager />
+        <Layer name="s1sea" eager />
+        <Layer name="s1mid" eager />
+        <Layer name="s1track" w={1760}><Track id="t1" /></Layer>
+        <CarSlot name="s1" />
+        <Layer name="s1near" eager />
+      </section>
+      <div id="tunnel-black" />
+
+      <section className="sc" data-sc="s2">
+        <Layer name="s2back" />
+        <Layer name="s2garages" />
+        <Layer name="s2track" w={1760}><Track id="t2" asphalt={['#666e76', '#4b535b']} pit /></Layer>
+        <CarSlot name="s2" />
+        <Layer name="s2wall" />
+      </section>
+
+      <section className="sc" data-sc="s3">
+        <Layer name="s3sky" />
+        <Layer name="s3city" />
+        <Layer name="s3boards" />
+        <Layer name="s3track" w={1760}><Track id="t3" asphalt={['#283039', '#161b21']} kerbA="#b3342c" kerbB="#cfcbc1" edge="#d9d4c8" wet /></Layer>
+        <CarSlot name="s3" night />
+        <Layer name="s3near" />
+      </section>
+      <div id="light-trail" />
+
+      <section className="sc" data-sc="s4">
+        <Layer name="s4sky" />
+        <Layer name="s4stand" />
+        <Layer name="s4track" w={1760}><Track id="t4" /></Layer>
+        <CarSlot name="s4" />
+        <Layer name="s4near" />
+      </section>
+
+      <section className="sc" data-sc="s5">
+        <Layer name="s5sky" />
+        <Layer name="s5track" w={1760}><Track id="t5" /></Layer>
+        <Layer name="s5line" />
+        <Layer name="s5gantry" />
+        <div className="flag-holder" style={{ left: `${(1318 / 1600) * 100}%`, top: `${(392 / 900) * 100}%` }}><div id="flag"><S5Flag /></div></div>
+        <CarSlot name="s5" />
+        <Layer name="s5near" />
+      </section>
+      <div id="confetti">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ background: ['#d8392f', '#1f3a5f', '#e8c547', '#f6f3ea', '#2f6f73'][i % 5] }} />)}</div>
+
+      <div id="wipe-car"><div className="wipe-blur" /><Car /></div>
+      <div id="wipe-check" />
+    </div>
+  );
+});
+
 export default function Journey() {
   const raceProgress = useRef(0);
   const [reduced, setReduced] = useState(false);
-  const [gridLive, setGridLive] = useState(true);
-  const [mounted, setMounted] = useState(false);
   const [autopilot, setAutopilot] = useState(false);
   const [chapter, setChapter] = useState('grid');
   const api = useRef<{ goTo: (p: number) => void; drive: (v: number) => void } | null>(null);
 
   useEffect(() => {
-    setMounted(true);
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setReduced(calm);
     const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -153,8 +223,10 @@ export default function Journey() {
 
       // ---------- 2. Pit lane: Experience ----------
       if (vis(S.s2, p > 0.368 && p < 0.605)) {
-        const r = seg(p, 0.368, 0.4);
-        S.s2.style.clipPath = r < 1 ? `circle(${(r * r * 120).toFixed(2)}vmax at ${vw / 2 - X}px ${vh / 2 - Y}px)` : 'none';
+        const r = smooth(seg(p, 0.368, 0.402));
+        S.s2.style.opacity = r.toFixed(3);
+        S.s2.style.willChange = r < 1 ? 'transform, opacity' : 'auto';
+        S.s2.style.transform = r < 1 ? `scale(${(1.08 - 0.08 * r).toFixed(4)})` : 'none';
         const t = seg(p, 0.385, 0.575), d = 40 + p * 120;
         const focus = vw * (tall ? 0.5 : 0.64);
         tf(L.s2back, -t * 0.02 * W, 0, 1.02);
@@ -230,8 +302,8 @@ export default function Journey() {
       let current = CHAPTERS[0].id;
       for (const c of CHAPTERS) if (p >= c.p - 0.04) current = c.id;
       if (E.hud.dataset.ch !== current) { E.hud.dataset.ch = current; setChapter(current); }
-      const live = p < 0.175;
-      if ((E.hud as HTMLElement & { _g?: boolean })._g !== live) { (E.hud as HTMLElement & { _g?: boolean })._g = live; setGridLive(live); }
+      const live = p < 0.152;
+      if ((E.hud as HTMLElement & { _g?: boolean })._g !== live) { (E.hud as HTMLElement & { _g?: boolean })._g = live; window.dispatchEvent(new CustomEvent('journey:grid', { detail: live })); }
       document.documentElement.classList.toggle('past-start', p > 0.03);
     }
 
@@ -248,7 +320,7 @@ export default function Journey() {
       // Autopilot uses real elapsed time, so the lap takes the same time on slow and fast machines.
       if (ride) { pos = clamp(pos + (ride * raw * max()) / 1000, 0, max()); window.scrollTo(0, pos); if (pos <= 0 || pos >= max()) drive(0); }
       const t = target();
-      cur = calm ? t : Math.abs(t - cur) < 1e-5 ? t : cur + (t - cur) * (1 - Math.exp(-dt / 110));
+      cur = calm ? t : Math.abs(t - cur) < 1e-5 ? t : cur + (t - cur) * (1 - Math.exp(-dt / 80));
       if (cur !== last) { render(cur); last = cur; }
       raf = requestAnimationFrame(tick);
     }
@@ -263,6 +335,8 @@ export default function Journey() {
     layout();
     cur = target(); render(cur);
     document.documentElement.classList.add('journey-ready');
+    // Decode every scene image up front, one at a time, so none of them stalls a frame when it first appears.
+    (async () => { for (const img of $$('#stage img') as unknown as HTMLImageElement[]) { try { await img.decode(); } catch { /* not loaded yet */ } } })();
     raf = requestAnimationFrame(t => { then = t; tick(t); });
     return () => {
       cancelAnimationFrame(raf);
@@ -279,63 +353,7 @@ export default function Journey() {
     <>
       <a className="skip" href="#copy">Skip to content</a>
 
-      <div id="stage" aria-hidden="true">
-        <section className="sc" data-sc="s0">
-          {mounted && <RaceStartScene progress={raceProgress} reduced={reduced} running={gridLive} />}
-          <div className="grid-shade" />
-        </section>
-
-        <section className="sc" data-sc="s1">
-          <Layer name="s1sky"><S1Sky /></Layer>
-          <Layer name="s1far" w={2000}><S1Far /></Layer>
-          <Layer name="s1sea"><S1Sea /></Layer>
-          <Layer name="s1mid" w={2800}><S1Mid /></Layer>
-          <Layer name="s1track" w={1760}><Track id="t1" /></Layer>
-          <CarSlot name="s1" />
-          <Layer name="s1near" w={3200}><NearFence id="n1" /></Layer>
-        </section>
-        <div id="tunnel-black" />
-
-        <section className="sc" data-sc="s2">
-          <Layer name="s2back"><S2Back /></Layer>
-          <Layer name="s2garages" w={3600}><S2Garages labels={garageLabels} /></Layer>
-          <Layer name="s2track" w={1760}><Track id="t2" asphalt={['#666e76', '#4b535b']} pit /></Layer>
-          <CarSlot name="s2" />
-          <Layer name="s2wall" w={3400}><PitWall /></Layer>
-        </section>
-
-        <section className="sc" data-sc="s3">
-          <Layer name="s3sky"><S3Sky /></Layer>
-          <Layer name="s3city" w={2400}><S3City /></Layer>
-          <Layer name="s3boards" w={3300}><S3Boards groups={skills} /></Layer>
-          <Layer name="s3track" w={1760}><Track id="t3" asphalt={['#283039', '#161b21']} kerbA="#b3342c" kerbB="#cfcbc1" edge="#d9d4c8" wet /></Layer>
-          <CarSlot name="s3" night />
-          <Layer name="s3near" w={3200}><NearFence id="n3" grass={['#162231', '#0b131d']} post="#0b131d" night /></Layer>
-        </section>
-        <div id="light-trail" />
-
-        <section className="sc" data-sc="s4">
-          <Layer name="s4sky"><S4Sky /></Layer>
-          <Layer name="s4stand" w={3200}><S4Stand /></Layer>
-          <Layer name="s4track" w={1760}><Track id="t4" /></Layer>
-          <CarSlot name="s4" />
-          <Layer name="s4near" w={3200}><NearFence id="n4" /></Layer>
-        </section>
-
-        <section className="sc" data-sc="s5">
-          <Layer name="s5sky"><S5Sky /></Layer>
-          <Layer name="s5track" w={1760}><Track id="t5" /></Layer>
-          <Layer name="s5line"><FinishLine /></Layer>
-          <Layer name="s5gantry"><S5Gantry /></Layer>
-          <div className="flag-holder" style={{ left: `${(1318 / 1600) * 100}%`, top: `${(392 / 900) * 100}%` }}><div id="flag"><S5Flag /></div></div>
-          <CarSlot name="s5" />
-          <Layer name="s5near"><NearFence id="n5" w={1600} /></Layer>
-        </section>
-        <div id="confetti">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ background: ['#d8392f', '#1f3a5f', '#e8c547', '#f6f3ea', '#2f6f73'][i % 5] }} />)}</div>
-
-        <div id="wipe-car"><div className="wipe-blur" /><Car /></div>
-        <div id="wipe-check" />
-      </div>
+      <Stage progress={raceProgress} />
 
       <header id="hud" data-ch="grid">
         <button type="button" className="brand" onClick={() => goTo(0)} aria-label="Back to the start">Sairaj Jadhav</button>
